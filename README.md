@@ -1,56 +1,32 @@
-# Welcome to your Expo app 👋
+# WatchLog
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+WatchLog helps you keep track of movies and series, including watched episodes. Your library is saved on your device.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run locally
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Movie and series search uses TMDB. For local development, put your TMDB API Read Access Token in `.env.local`:
 
-### Other setup steps
+```env
+EXPO_PUBLIC_TMDB_ACCESS_TOKEN=your_token_here
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+`.env.local` is ignored by Git. This token is included in the client app bundle, so treat it as public. A production app should proxy TMDB requests through a server.
 
-## Learn more
+## Build an Android APK
 
-To learn more about developing your project with Expo, look at the following resources:
+This project uses Expo Application Services (EAS). Sign in to an Expo account, then run:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
 
-## Join the community
+The `preview` profile creates an installable APK. EAS hosts the finished APK and provides a download link. Before building, configure `EXPO_PUBLIC_TMDB_ACCESS_TOKEN` for the EAS `preview` environment in the Expo dashboard or with the EAS CLI; otherwise, search in the downloaded app will not work. Use the `sensitive` visibility because this client-side value is bundled into the app and can be read by its users.
 
-Join our community of developers creating universal apps.
+## Publish the APK on GitHub
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+After the EAS build finishes, download its `.apk` artifact. In the GitHub repository, create a Release, attach the APK, and publish the release. Users can download the APK from the release assets. Android may ask users to allow installation from their browser or file manager.
